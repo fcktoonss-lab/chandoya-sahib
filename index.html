@@ -166,6 +166,15 @@ label.up{border-style:dashed;border-color:var(--mute)}
 @media(max-width:900px){.stage{background:light-dark(rgba(243,241,251,.72),rgba(11,10,31,.72));-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);margin-inline:calc(-1*max(4vw,16px));padding:8px max(4vw,16px) 8px;border-bottom:1px solid var(--line)}.top{margin:8px 12px 0;padding:8px 16px;border-radius:18px}.wrap{padding-top:8px}h1{font-size:22px}.tabs{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.btn,.chip,.th,.tabs button,.sw{transition:none}}
 @media(prefers-reduced-transparency:reduce){.top,.set,.grp,.adv,.flat,.order,.cap,.zoom,.tabs,.stage{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--solid)}}
+/* bigger preview, and a full-screen mode */
+.wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+#d3box{aspect-ratio:auto;height:min(72vh,62vw);min-height:320px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#d3box{aspect-ratio:auto;height:52vh;height:52dvh;max-height:none;min-height:280px}}
+body.big{overflow:hidden}
+body.big .stage{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;max-height:none;align-self:auto;z-index:50;margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);display:flex;flex-direction:column;border:0}
+body.big .stage .cap,body.big .stage .hint,body.big .drawonly,body.big #pview{display:none}
+body.big #d3view{flex:1;display:flex;flex-direction:column;min-height:0}
+body.big #d3box{flex:1;height:auto;min-height:0;max-height:none}
 .top{margin-top:calc(8px + env(safe-area-inset-top))!important}body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
@@ -176,7 +185,7 @@ label.up{border-style:dashed;border-color:var(--mute)}
 </header>
 <main class="wrap">
 <div class="stage">
-<div class="bar vbar"><button class="btn on" id="v3d" type="button">3D ਦਰਬਾਰ</button><button class="btn" id="vPhoto" type="button">ਅਸਲ ਫੋਟੋ</button><button class="btn" id="vDraw" type="button">ਮਿਲਾ ਕੇ ਵੇਖੋ (ਚਿੱਤਰ)</button></div>
+<div class="bar vbar"><button class="btn on" id="v3d" type="button">3D ਦਰਬਾਰ</button><button class="btn" id="big" type="button" aria-pressed="false" style="margin-inline-start:auto">⤢ ਵੱਡਾ ਕਰੋ</button><button class="btn" id="vPhoto" type="button">ਅਸਲ ਫੋਟੋ</button><button class="btn" id="vDraw" type="button">ਮਿਲਾ ਕੇ ਵੇਖੋ (ਚਿੱਤਰ)</button></div>
 <div id="d3view"><div id="d3box"></div>
 <div class="bar" id="d3cams"><button class="btn" type="button" data-cam="front">ਸਾਹਮਣਿਓਂ</button><button class="btn" type="button" data-cam="under">ਚੰਦੋਆ ਹੇਠੋਂ</button><button class="btn" type="button" data-cam="jhalar">ਝਾਲਰ ਨੇੜਿਓਂ</button><button class="btn" type="button" data-cam="rumala">ਰੁਮਾਲਾ ਨੇੜਿਓਂ</button><button class="btn" type="button" data-cam="chadar">ਚਾਦਰਾਂ</button><button class="btn" type="button" data-cam="side">ਪਾਸਿਓਂ</button><button class="btn" type="button" id="d3mode">ਦਿਨ / ਰਾਤ</button></div>
 <p class="pcap">ਉਂਗਲ ਨਾਲ ਘੁਮਾਓ, ਦੋ ਉਂਗਲਾਂ ਨਾਲ ਨੇੜੇ ਜਾਂ ਦੂਰ ਕਰੋ, ਕੱਪੜੇ ਨੂੰ ਛੂਹ ਕੇ ਚੁਣੋ।</p></div>
@@ -426,6 +435,7 @@ const setView=v=>{view=v;all();window.CH3&&window.CH3.show(v==="3d")};
 $("v3d").onclick=()=>setView("3d");$("vPhoto").onclick=()=>setView("photo");$("vDraw").onclick=()=>setView("draw");
 $("d3cams").addEventListener("click",e=>{const b=e.target.closest("[data-cam]");if(b&&window.CH3)window.CH3.cam(b.dataset.cam)});
 $("d3mode").onclick=()=>{S.mode=S.mode==="night"?"day":"night";if(S.open==="psukh"&&S.mode==="day")S.open="pgranth";if(S.open==="pgranth"&&S.mode==="night")S.open="psukh";all()};
+$("big").addEventListener("click",()=>{const on=document.body.classList.toggle("big");$("big").textContent=on?"✕ ਛੋਟਾ ਕਰੋ":"⤢ ਵੱਡਾ ਕਰੋ";$("big").setAttribute("aria-pressed",on);if(on&&view!=="3d")setView("3d");window.dispatchEvent(new Event("resize"))});
 let advT=0;
 $("adv").addEventListener("input",e=>{const el=e.target,k=el.id.slice(2);if(!(k in XDEF))return;if(el.type==="checkbox"){S.x[k]=el.checked;all();return}$("xv-"+k).textContent=el.value;clearTimeout(advT);advT=setTimeout(()=>{S.x[k]=+el.value;all()},180)});
 $("adv").addEventListener("click",e=>{const b=e.target.closest("[data-js]");if(b){S.x.js=b.dataset.js;all()}});

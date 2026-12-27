@@ -299,7 +299,7 @@
 
   const CAMS = { front: [[0, 5.2, 22.5], [0, 4.5, -1]], under: [[0, 1.0, 8.5], [0, 9, -1]], side: [[17, 5.5, 9], [0, 3.2, -1]], rumala: [[0, 5.4, 5.6], [0, 2.7, -2.8]], chadar: [[0, 5.5, 12.5], [0, .6, 2.6]], jhalar: [[0, 6.2, 9.5], [0, 8.6, 4.8]] };
   function cam(name) { const c = CAMS[name] || CAMS.front; if (!camera) return; camera.position.set(c[0][0], c[0][1], c[0][2]); controls && controls.target.set(c[1][0], c[1][1], c[1][2]); controls && controls.update(); }
-  function size() { if (!renderer || !box) return; const w = box.clientWidth || 600, h = box.clientHeight || 420; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function size() { if (!renderer || !box) return; const w = box.clientWidth || 600, h = box.clientHeight || 420; renderer.setSize(w, h, false); camera.aspect = w / h; /* keep the whole width of the darbar in view on tall screens */ camera.fov = w / h >= 1.3 ? 40 : Math.min(78, 2 * Math.atan(Math.tan(20 * Math.PI / 180) * 1.3 / (w / h)) * 180 / Math.PI); camera.updateProjectionMatrix(); }
   function loop() { raf = 0; if (!running) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); }
   function init() {
     box = document.getElementById("d3box"); if (!box) return;
