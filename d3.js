@@ -139,7 +139,7 @@
 
   /* o: {ppf, bf (border ft), meds:[[u,v,rFt]], corners:rFt} */
   function clothTex(k, W, H, o) {
-    const g = C.S.g[k], x = C.S.x, key = [k, W, H, JSON.stringify(g), g.d === "photo" ? (C.photoOf(k) || "").length + ":" + !!img(C.photoOf(k)) : "", x.bw, x.ms, x.den, o.extras ? [x.fr, x.ry, x.rn].join() : "", JSON.stringify(o)].join("|");
+    const g = C.S.g[k], x = C.S.x, key = [k, W, H, JSON.stringify(g), C.hex(g.c) + C.hex(g.a) + C.hex(g.m), g.d === "photo" ? (C.photoOf(k) || "").length + ":" + !!img(C.photoOf(k)) : "", x.bw, x.ms, x.den, o.extras ? [x.fr, x.ry, x.rn].join() : "", JSON.stringify(o)].join("|");
     used[key] = 1; if (texCache[key]) return texCache[key];
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d"), P = pal(g);
     const isPhoto = ground(ctx, W, H, g, P, o.ppf, k);
@@ -158,7 +158,7 @@
     return texCache[key] = t;
   }
   function jhalarTex(g, x, tag) {
-    const js = x.js || "gol", key = "jh|" + (tag || "") + JSON.stringify(g) + js; used[key] = 1; if (texCache[key]) return texCache[key];
+    const js = x.js || "gol", key = "jh|" + (tag || "") + JSON.stringify(g) + js + C.hex(g.c) + C.hex(g.a) + C.hex(g.m); used[key] = 1; if (texCache[key]) return texCache[key];
     const W = 512, H = 512, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d"), P = pal(g);
     const top = H * .26, n = 4, sr = W / n / 2, base = H - sr - 6;
     ctx.fillStyle = P.b; ctx.fillRect(0, top, W, base - top);
@@ -325,7 +325,7 @@
   const thCache = {};
   function thumb(kind, val, k) {
     const g = Object.assign({}, C.S.g[k]); if (kind !== "d" && g.m < 0) g.m = g.a === 8 ? 4 : 8;
-    const key = [kind, val, g.c, g.a, g.m, g.w, kind === "d" ? "" : g.md + g.em, kind === "d" && val === "photo" ? (C.photoOf(k) || "").length + ":" + !!img(C.photoOf(k)) : ""].join("|"); if (thCache[key]) return thCache[key];
+    const key = [kind, val, C.hex(g.c), C.hex(g.a), g.m < 0 ? "" : C.hex(g.m), g.w, kind === "d" ? "" : g.md + g.em, kind === "d" && val === "photo" ? (C.photoOf(k) || "").length + ":" + !!img(C.photoOf(k)) : ""].join("|"); if (thCache[key]) return thCache[key];
     const N = 132, cv = document.createElement("canvas"); cv.width = cv.height = N; const ctx = cv.getContext("2d"); let P = pal(g), png = false;
     ctx.fillStyle = P.b; ctx.fillRect(0, 0, N, N);
     if (kind === "d") { g.d = val; g.f = "velvet"; const ph = ground(ctx, N, N, g, P, 82, k); if (!ph) butis(ctx, N, N, g, P, 82, { den: 1 }); }

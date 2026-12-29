@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>ਚੰਦੋਆ ਸਾਹਿਬ ਸੈੱਟ</title>
-<meta name="claude:search" content="An interactive Punjabi planner with many embroidery designs shown as picture buttons, tabs, and a 3D darbar you can rotate and zoom, fabric, embroidery and size controls, with heavy embroidered cloths, zari borders, medallions and fringes, drawn after a white marble darbar with three palangs in one row, for a full Chandoya Sahib cloth set in a Gurdwara darbar. The person sees the canopy, stage chadars, palaks, rumalas and table cover drawn together, switches between day prakash and night sukhasan, picks a set, colour, border and design for each piece, and gets an order list to copy. It looks like frosted glass panels over a soft violet and teal colour wash, with a 3D darbar scene beside rows of design picture buttons.">
+<meta name="claude:search" content="An interactive Punjabi planner with many embroidery designs shown as picture buttons, tabs, and a 3D darbar you can rotate and zoom, fabric, embroidery and size controls, with heavy embroidered cloths, zari borders, medallions and fringes, drawn after a white marble darbar with three palangs in one row, for a full Chandoya Sahib cloth set in a Gurdwara darbar. The person sees the canopy, stage chadars, palaks, rumalas and table cover drawn together, switches between day prakash and night sukhasan, picks a set, any colour from a colour rectangle with a hue bar, border and design for each piece, and gets an order list to copy. It looks like frosted glass panels over a soft violet and teal colour wash, with a 3D darbar scene beside rows of design picture buttons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta+Mahee:wght@400;600;800&family=Noto+Serif+Gurmukhi:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -175,7 +175,52 @@ body.big .stage{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:1
 body.big .stage .cap,body.big .stage .hint,body.big .drawonly,body.big #pview{display:none}
 body.big #d3view{flex:1;display:flex;flex-direction:column;min-height:0}
 body.big #d3box{flex:1;height:auto;min-height:0;max-height:none}
-.top{margin-top:calc(8px + env(safe-area-inset-top))!important}body{padding-bottom:env(safe-area-inset-bottom)}
+/* free colour picker: colour rectangle + hue bar */
+.sw.cus{background:conic-gradient(#f33,#fc0,#3c3,#0cc,#36f,#c3f,#f33);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sw.cus.on{background:var(--cc)}.sw.cus.on span{display:none}
+.sw.cus.open{outline:3px dashed var(--kesri);outline-offset:3px}
+.pk{margin-top:12px;padding:12px;border-radius:18px;background:var(--solid);border:1px solid var(--edge);box-shadow:var(--sh);display:grid;gap:12px;max-width:440px}
+.pk-sv{position:relative;height:210px;border-radius:12px;cursor:crosshair;touch-action:none;background:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,rgba(255,255,255,0)),hsl(var(--h) 100% 50%);border:1px solid var(--edge)}
+.pk-sv:focus-visible{outline:3px solid var(--kesri);outline-offset:2px}
+.pk-sv i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.pk-h{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+.pk-h::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border:1px solid var(--edge)}
+.pk-h::-moz-range-track{height:18px;border-radius:9px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border:1px solid var(--edge)}
+.pk-h::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.55);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pk-h::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.55)}
+.pk-row{display:flex;gap:10px;align-items:center}
+.pk-prev{width:48px;height:44px;border-radius:12px;border:2px solid light-dark(#fff,rgba(255,255,255,.5));box-shadow:0 2px 6px rgba(0,0,0,.2);flex:none}
+.pk-hex{flex:1;min-height:44px;font-size:16px;padding:6px 10px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+
+.pk-row{flex-wrap:wrap}.pk-hex{min-width:110px}
+/* preview buttons sit on the picture; only one view now, so its button is hidden */
+#v3d{display:none}
+#d3view{position:relative}
+.vbar{position:absolute;z-index:3;top:10px;inset-inline-end:10px;margin:0!important;pointer-events:none}
+.vbar .btn{pointer-events:auto;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.stage{position:sticky}
+body:not(.v3d) .vbar{position:static}
+/* phone: compact preview on top, choices scroll under it, tab bar fixed at the bottom for the thumb */
+@media(max-width:900px){
+ .top{display:none}
+ .stage{position:sticky;top:0;padding-top:calc(6px + env(safe-area-inset-top))}
+ .vbar{top:calc(14px + env(safe-area-inset-top));inset-inline-end:calc(max(4vw,16px) + 8px)}
+ #d3box{height:40vh;height:40dvh;min-height:230px}
+ #d3cams{margin-top:6px;gap:6px}#d3cams .btn{min-height:38px;padding:4px 12px;font-size:14.5px;border-radius:99px}
+ .stage .hint{display:none}
+ .tabs{position:fixed!important;top:auto;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;margin:0;background:var(--solid)}
+ .tabs button{min-height:50px;font-size:16px}
+ .side{padding-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .wrap{padding-bottom:0}
+ h2{font-size:20px}
+ .set{flex-basis:230px}
+ .sw{width:46px;height:46px}.sws{gap:10px}
+ .ths{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pk{max-width:none}.pk-sv{height:190px}
+ body.big .tabs{display:none}
+ body.big .vbar{top:calc(18px + env(safe-area-inset-top));inset-inline-end:20px}
+}
+
 </style>
 </head>
 <body>
@@ -284,8 +329,8 @@ window.claude?.hot?.snapshot?.(()=>S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const hex=i=>COLORS[i]?COLORS[i][1]:"#888";
-const cname=i=>i<0?"ਕੋਈ ਨਹੀਂ":COLORS[i]?COLORS[i][0]:"";
+const hex=i=>i>=100?((S.cc||[])[i-100]||"#888888"):COLORS[i]?COLORS[i][1]:"#888";
+const cname=i=>i<0?"ਕੋਈ ਨਹੀਂ":i>=100?"ਆਪਣਾ ਰੰਗ "+hex(i).toUpperCase():COLORS[i]?COLORS[i][0]:"";
 const mhex=g=>g.m>=0?hex(g.m):mix(hex(g.c),"#000000",.3);
 const dname=k=>(DESIGNS.find(d=>d[0]===k)||DESIGNS[0])[1];
 const photoOf=k=>{const g=S.g[k];const s=S.sets[g.s];return s&&s.photo?s.photo:""};
@@ -380,14 +425,24 @@ function setsUI(){
 }
 const TH=(kind,val,k)=>window.CH3&&window.CH3.thumb?window.CH3.thumb(kind,val,k):"";
 const pick=(L,f,kind,k,cur,dis)=>`<div class="ths">${L.map(d=>`<button type="button" class="th${cur===d[0]?" on":""}" data-k="${k}" data-f="${f}" data-v="${d[0]}"${dis&&dis(d[0])?" disabled":""}><img alt="" src="${TH(kind,d[0],k)}"><span>${d[1]}</span></button>`).join("")}</div>`;
-const sws=(k,f,cur)=>COLORS.map((c,j)=>`<button type="button" class="sw${cur===j?" on":""}" style="background:${c[1]}" data-k="${k}" data-f="${f}" data-v="${j}" aria-label="${c[0]}"></button>`).join("");
+let pk=null;const PF=["c","a","m"];
+const slot=(k,f)=>100+GROUPS.findIndex(x=>x.k===k)*3+PF.indexOf(f);
+const hsv2hex=(h,s,v)=>{const fn=n=>{const q=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(q,4-q,1))))};return "#"+[fn(5),fn(3),fn(1)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+const hex2hsv=x=>{const r=parseInt(x.slice(1,3),16)/255,g=parseInt(x.slice(3,5),16)/255,b=parseInt(x.slice(5,7),16)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:mx?d/mx:0,v:mx}};
+const pkHTML=(k,f)=>{if(!pk||pk.k!==k||pk.f!==f)return "";const c=hsv2hex(pk.h,pk.s,pk.v);return `<div class="pk"><div class="pk-sv" style="--h:${pk.h}" role="application" tabindex="0" aria-label="ਰੰਗ ਦੀ ਗੂੜ੍ਹਾਈ ਤੇ ਚਮਕ"><i style="left:${pk.s*100}%;top:${(1-pk.v)*100}%;background:${c}"></i></div><input type="range" class="pk-h" min="0" max="359" value="${Math.round(pk.h)}" aria-label="ਰੰਗ ਦੀ ਪੱਟੀ"><div class="pk-row"><span class="pk-prev" style="background:${c}"></span><input type="text" class="pk-hex" value="${c.toUpperCase()}" maxlength="7" spellcheck="false" aria-label="ਰੰਗ ਦਾ ਕੋਡ"><button type="button" class="btn" data-pkcopy="1">ਕੋਡ ਕਾਪੀ ਕਰੋ</button><button type="button" class="btn go" data-pkok="1">ਠੀਕ ਹੈ</button></div></div>`};
+let pkT=0;
+function pkSet(live){const c=hsv2hex(pk.h,pk.s,pk.v),v=slot(pk.k,pk.f);S.cc=S.cc||[];S.cc[v-100]=c;S.g[pk.k][pk.f]=v;
+ if(!live){all();return}
+ const el=document.querySelector(".pk");if(el){el.querySelector(".pk-sv").style.setProperty("--h",pk.h);const i=el.querySelector("i");i.style.left=pk.s*100+"%";i.style.top=(1-pk.v)*100+"%";i.style.background=c;el.querySelector(".pk-prev").style.background=c;const hx=el.querySelector(".pk-hex");if(document.activeElement!==hx)hx.value=c.toUpperCase();const hr=el.querySelector(".pk-h");if(document.activeElement!==hr)hr.value=Math.round(pk.h)}
+ clearTimeout(pkT);pkT=setTimeout(()=>{window.CH3&&window.CH3.update();save()},90)}
+const sws=(k,f,cur)=>COLORS.map((c,j)=>`<button type="button" class="sw${cur===j?" on":""}" style="background:${c[1]}" data-k="${k}" data-f="${f}" data-v="${j}" aria-label="${c[0]}"></button>`).join("")+`<button type="button" class="sw cus${cur>=100?" on":""}${pk&&pk.k===k&&pk.f===f?" open":""}" data-pick="${k}.${f}" aria-label="ਆਪਣਾ ਰੰਗ ਚੁਣੋ"${cur>=100?` style="--cc:${hex(cur)}"`:""}><span>＋</span></button>`;
 function groupsUI(){
  $("groups").innerHTML=GROUPS.map(x=>{const v=S.g[x.k],open=S.open===x.k,k=x.k;
  return `<div class="grp${open?" open":""}"><button class="gh" type="button" data-open="${k}" aria-expanded="${open}"><span class="dot" style="background:${hex(v.c)};border-color:${hex(v.a)}"></span><span class="t"><b>${x.name}</b><span>${x.d}</span></span><span class="n">× ${x.n}</span></button>
  ${open?`<div class="gb"><div><div class="lab">ਸੈੱਟ</div><select data-k="${k}" data-f="s" id="gs-${k}">${S.sets.map((t,i)=>`<option value="${i}"${v.s===i?" selected":""}>${esc(t.name)}</option>`).join("")}</select></div>
- <div><div class="lab">ਰੰਗ: ${cname(v.c)}</div><div class="sws">${sws(k,"c",v.c)}</div></div>
- <div><div class="lab">ਕਿਨਾਰੀ ਤੇ ਕਢਾਈ ਦਾ ਰੰਗ: ${cname(v.a)}</div><div class="sws">${sws(k,"a",v.a)}</div></div>
- <div><div class="lab">ਗੋਲ ਬੂਟੇ ਤੇ ਝਾਲਰ ਦਾ ਰੰਗ: ${cname(v.m)}</div><div class="sws">${sws(k,"m",v.m)}<button type="button" class="chip${v.m<0?" on":""}" data-k="${k}" data-f="m" data-v="-1">ਬੂਟਾ ਨਹੀਂ</button></div></div>
+ <div><div class="lab">ਰੰਗ: ${cname(v.c)}</div><div class="sws">${sws(k,"c",v.c)}</div>${pkHTML(k,"c")}</div>
+ <div><div class="lab">ਕਿਨਾਰੀ ਤੇ ਕਢਾਈ ਦਾ ਰੰਗ: ${cname(v.a)}</div><div class="sws">${sws(k,"a",v.a)}</div>${pkHTML(k,"a")}</div>
+ <div><div class="lab">ਗੋਲ ਬੂਟੇ ਤੇ ਝਾਲਰ ਦਾ ਰੰਗ: ${cname(v.m)}</div><div class="sws">${sws(k,"m",v.m)}<button type="button" class="chip${v.m<0?" on":""}" data-k="${k}" data-f="m" data-v="-1">ਬੂਟਾ ਨਹੀਂ</button></div>${pkHTML(k,"m")}</div>
  <div><div class="lab">ਜ਼ਮੀਨ ਦਾ ਨਮੂਨਾ: ${dname(v.d)}</div>${pick(DESIGNS,"d","d",k,v.d,d=>d==="photo"&&!S.sets[v.s]?.photo)}</div>
  <div><div class="lab">ਗੋਲ ਬੂਟੇ ਦਾ ਰੂਪ: ${lname(MEDS,v.md)}</div>${pick(MEDS,"md","md",k,v.md)}</div>
  ${k==="chandoya"?`<div><div class="lab">ਵਿਚਕਾਰਲਾ ਨਿਸ਼ਾਨ: ${lname(EMBS,v.em)}</div>${pick(EMBS,"em","em",k,v.em)}</div>`:""}
@@ -436,6 +491,14 @@ $("v3d").onclick=()=>setView("3d");$("vPhoto").onclick=()=>setView("photo");$("v
 $("d3cams").addEventListener("click",e=>{const b=e.target.closest("[data-cam]");if(b&&window.CH3)window.CH3.cam(b.dataset.cam)});
 $("d3mode").onclick=()=>{S.mode=S.mode==="night"?"day":"night";if(S.open==="psukh"&&S.mode==="day")S.open="pgranth";if(S.open==="pgranth"&&S.mode==="night")S.open="psukh";all()};
 $("big").addEventListener("click",()=>{const on=document.body.classList.toggle("big");$("big").textContent=on?"✕ ਛੋਟਾ ਕਰੋ":"⤢ ਵੱਡਾ ਕਰੋ";$("big").setAttribute("aria-pressed",on);if(on&&view!=="3d")setView("3d");window.dispatchEvent(new Event("resize"))});
+{const G=$("groups");let drag=false;
+ const sv=e=>{const el=e.target.closest(".pk-sv");if(!el||!pk)return;const r=el.getBoundingClientRect();pk.s=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));pk.v=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));pkSet(true)};
+ G.addEventListener("pointerdown",e=>{const el=e.target.closest(".pk-sv");if(!el)return;drag=true;el.setPointerCapture(e.pointerId);sv(e);e.preventDefault()});
+ G.addEventListener("pointermove",e=>{if(drag)sv(e)});
+ const up=()=>{if(drag){drag=false;if(pk)pkSet(false)}};G.addEventListener("pointerup",up);G.addEventListener("pointercancel",up);
+ G.addEventListener("input",e=>{const t=e.target;if(!pk)return;if(t.classList.contains("pk-h")){pk.h=+t.value;pkSet(true)}else if(t.classList.contains("pk-hex")){let v=t.value.trim();if(v[0]!=="#")v="#"+v;if(/^#[0-9a-f]{6}$/i.test(v)){Object.assign(pk,hex2hsv(v.toLowerCase()));pkSet(true)}}});
+ G.addEventListener("change",e=>{const t=e.target;if(pk&&(t.classList.contains("pk-h")||t.classList.contains("pk-hex")))pkSet(false)});
+ G.addEventListener("keydown",e=>{const el=e.target.closest(".pk-sv");if(!el||!pk)return;const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,.02],ArrowDown:[0,-.02]}[e.key];if(!d)return;e.preventDefault();pk.s=Math.max(0,Math.min(1,pk.s+d[0]));pk.v=Math.max(0,Math.min(1,pk.v+d[1]));pkSet(true)});}
 let advT=0;
 $("adv").addEventListener("input",e=>{const el=e.target,k=el.id.slice(2);if(!(k in XDEF))return;if(el.type==="checkbox"){S.x[k]=el.checked;all();return}$("xv-"+k).textContent=el.value;clearTimeout(advT);advT=setTimeout(()=>{S.x[k]=+el.value;all()},180)});
 $("adv").addEventListener("click",e=>{const b=e.target.closest("[data-js]");if(b){S.x.js=b.dataset.js;all()}});
@@ -450,7 +513,10 @@ $("mDay").onclick=()=>{S.mode="day";if(S.open==="psukh")S.open="pgranth";all()};
 $("mNight").onclick=()=>{S.mode="night";if(S.open==="pgranth")S.open="psukh";all()};
 $("groups").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.open){if(S.open===b.dataset.open){S.open="";all()}else openG(b.dataset.open);return}
- const k=b.dataset.k,f=b.dataset.f;if(!k)return;S.g[k][f]=STRF.includes(f)?b.dataset.v:+b.dataset.v;all()});
+ if(b.dataset.pick){const [k,f]=b.dataset.pick.split(".");if(pk&&pk.k===k&&pk.f===f){pk=null;all();return}const cur=S.g[k][f];pk={k,f,...hex2hsv(cur>=0?hex(cur):hex(S.g[k].a))};if(cur>=100)all();else pkSet(false);return}
+ if(b.dataset.pkok){pk=null;all();return}
+ if(b.dataset.pkcopy){const hx=b.parentElement.querySelector(".pk-hex"),t=hx.value;const ok=()=>{b.textContent="ਕਾਪੀ ਹੋ ਗਿਆ";setTimeout(()=>{b.textContent="ਕੋਡ ਕਾਪੀ ਕਰੋ"},2000)};const sel=()=>{hx.focus();hx.select();try{document.execCommand("copy")&&ok()}catch(e){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sel);else sel();return}
+ const k=b.dataset.k,f=b.dataset.f;if(!k)return;if(pk&&pk.k===k&&pk.f===f)pk=null;S.g[k][f]=STRF.includes(f)?b.dataset.v:+b.dataset.v;all()});
 $("groups").addEventListener("change",e=>{const t=e.target;if(t.dataset.f!=="s")return;const k=t.dataset.k,st=S.sets[+t.value];S.g[k]={...keep(S.g[k]),s:+t.value,c:st.c,a:st.a,m:st.m,d:S.g[k].d==="photo"&&!st.photo?st.d:(st.photo&&S.g[k].d==="photo"?"photo":st.d)};all()});
 $("sets").addEventListener("click",e=>{const b=e.target.closest("[data-apply]");if(!b)return;const i=+b.dataset.apply,t=S.sets[i];S.cur=i;GROUPS.forEach(x=>S.g[x.k]={...keep(S.g[x.k]),s:i,c:t.c,a:t.a,m:t.m,d:t.photo&&t.d==="photo"?"photo":t.d,...((t.over||{})[x.k]||{})});all()});
 $("sets").addEventListener("input",e=>{const t=e.target;if(t.type==="text"){S.sets[+t.dataset.i].name=t.value;groupsUI();orderUI();caption();save()}});
